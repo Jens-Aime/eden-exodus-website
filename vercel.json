@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/eden-exodus-website/:path*", "destination": "/:path*", "permanent": false }
+  ]
+}

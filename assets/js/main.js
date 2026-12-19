@@ -9,12 +9,18 @@
   /* ---- Handy-Menü ---- */
   var toggle = document.querySelector(".nav-toggle");
   if (toggle) {
-    toggle.addEventListener("click", function () {
-      var open = document.body.classList.toggle("nav-open");
+    var navOpen = function () { return document.body.classList.contains("nav-open"); };
+    var setNav = function (open) {
+      document.body.classList.toggle("nav-open", open);
       toggle.setAttribute("aria-expanded", open);
-    });
+      toggle.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+    };
+    toggle.addEventListener("click", function () { setNav(!navOpen()); });
     document.querySelectorAll(".nav a").forEach(function (a) {
-      a.addEventListener("click", function () { document.body.classList.remove("nav-open"); });
+      a.addEventListener("click", function () { setNav(false); });
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && navOpen()) { setNav(false); toggle.focus(); }
     });
   }
 
@@ -22,7 +28,11 @@
   document.querySelectorAll("[data-site]").forEach(function (el) {
     var key = el.getAttribute("data-site");
     var val = S[key];
-    if (!val) { if (el.hasAttribute("data-hide-empty")) el.style.display = "none"; return; }
+    if (!val) { // leer gelassen: Element bzw. ganze Listenzeile ausblenden
+      var row = el.hasAttribute("data-hide-empty") ? el : el.closest("li");
+      if (row) row.style.display = "none";
+      return;
+    }
     if (el.tagName === "A") {
       if (key === "email") el.href = "mailto:" + val;
       else if (key === "phone") el.href = "tel:" + val.replace(/[^+\d]/g, "");
@@ -39,8 +49,10 @@
   function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var upcoming = (window.EVENTS || []).map(function (e) {
-    var p = e.date.split("-"); e._d = new Date(+p[0], +p[1] - 1, +p[2]); return e;
-  }).filter(function (e) { return e._d >= today; })
+    var p = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String((e && e.date) || "").trim());
+    if (!p) { console.warn("Event ohne gültiges Datum (Jahr-Monat-Tag) wird übersprungen:", e); return null; }
+    e._d = new Date(+p[1], +p[2] - 1, +p[3]); return e;
+  }).filter(function (e) { return e && e._d >= today; })
     .sort(function (a, b) { return a._d - b._d; });
 
   document.querySelectorAll("[data-events]").forEach(function (box) {
@@ -52,25 +64,32 @@
       var d = e._d;
       var day = ("0" + d.getDate()).slice(-2);
       var meta = d.getDate() + ". " + MONTHS_LONG[d.getMonth()] + " " + d.getFullYear() + (e.time ? " &nbsp;•&nbsp; " + esc(e.time) + " Uhr" : "");
-      return '<a class="event-card reveal" href="events.html">' +
+      // Auf der Events-Seite selbst wäre ein Link auf events.html sinnlos
+      return (full ? '<div class="event-card reveal">' : '<a class="event-card reveal" href="events.html">') +
         '<div class="event-media">' + (e.image ? '<img src="' + esc(e.image) + '" alt="" loading="lazy">' : "") +
         '<div class="event-date"><strong>' + day + '</strong><span>' + MONTHS[d.getMonth()] + '</span></div></div>' +
         '<div class="event-body"><h3>' + esc(e.title) + '</h3><p class="event-meta">' + meta +
         (full && e.place ? " &nbsp;•&nbsp; " + esc(e.place) : "") + '</p>' +
-        (full && e.text ? '<p class="event-desc">' + esc(e.text) + '</p>' : "") + '</div></a>';
+        (full && e.text ? '<p class="event-desc">' + esc(e.text) + '</p>' : "") + '</div>' + (full ? '</div>' : '</a>');
     }).join("");
   });
 
-  /* ---- Einblenden beim Scrollen ---- */
-  var reveals = document.querySelectorAll(".reveal");
+  /* ---- Einblenden beim Scrollen ----
+     Erst die Klasse "js" versteckt die Elemente. Läuft das Skript nicht, bleibt alles sichtbar. */
   if ("IntersectionObserver" in window) {
+    document.documentElement.classList.add("js");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
     }, { threshold: 0.12 });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add("visible"); });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
   }
+
+  /* ---- Material ohne echten Link (href="#") als "Folgt bald" anzeigen ---- */
+  document.querySelectorAll('.material a[href="#"]').forEach(function (a) {
+    var soon = document.createElement("span");
+    soon.className = "soon"; soon.textContent = "Folgt bald";
+    a.replaceWith(soon);
+  });
 
   /* ---- Material-Filter ---- */
   var filter = document.querySelector(".filter");
@@ -110,7 +129,7 @@
     var go = donate.querySelector("#donate-go");
     var hint = donate.querySelector("#donate-hint");
     function render() {
-      out.textContent = amount ? amount + " €" : "–";
+      out.textContent = amount ? amount.toLocaleString("de-DE", { minimumFractionDigits: amount % 1 ? 2 : 0 }) + " €" : "–";
       if (monthly) {
         go.textContent = "Dauerauftrag einrichten";
         hint.textContent = "Für eine monatliche Spende richte bitte einen Dauerauftrag mit den Bankdaten unten ein. Danke!";
@@ -130,7 +149,7 @@
     });
     custom.addEventListener("input", function () {
       donate.querySelectorAll(".amounts button").forEach(function (x) { x.classList.remove("active"); });
-      amount = Math.max(0, parseInt(custom.value, 10) || 0); render();
+      amount = Math.max(0, Math.round(parseFloat(custom.value) * 100) / 100 || 0); render();
     });
     donate.querySelectorAll(".toggle button").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -140,7 +159,7 @@
     });
     go.addEventListener("click", function () {
       if (!monthly && S.paypalMe) {
-        window.open("https://www.paypal.com/paypalme/" + encodeURIComponent(S.paypalMe) + (amount ? "/" + amount + "EUR" : ""), "_blank", "noopener");
+        window.open("https://www.paypal.com/paypalme/" + encodeURIComponent(S.paypalMe) + (amount ? "/" + (amount % 1 ? amount.toFixed(2) : amount) + "EUR" : ""), "_blank", "noopener");
       } else {
         document.querySelector("#bank").scrollIntoView({ behavior: "smooth" });
       }
@@ -150,10 +169,12 @@
 
   /* ---- Kopieren-Knöpfe (IBAN) ---- */
   document.querySelectorAll("[data-copy]").forEach(function (b) {
+    var label = b.textContent, timer;
     b.addEventListener("click", function () {
       var v = S[b.getAttribute("data-copy")] || "";
       if (navigator.clipboard) navigator.clipboard.writeText(v.replace(/\s/g, "")).then(function () {
-        var t = b.textContent; b.textContent = "Kopiert ✓"; setTimeout(function () { b.textContent = t; }, 1600);
+        b.textContent = "Kopiert ✓"; clearTimeout(timer);
+        timer = setTimeout(function () { b.textContent = label; }, 1600);
       });
     });
   });

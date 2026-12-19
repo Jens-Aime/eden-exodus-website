@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Material – Eden Exodus</title>
-<meta name="description" content="Predigten, Andachten und Downloads von Eden Exodus.">
-<meta property="og:title" content="Material – Eden Exodus">
-<meta property="og:description" content="Predigten, Andachten und Downloads von Eden Exodus.">
+<title>Spenden – Eden Exodus</title>
+<meta name="description" content="Unterstütze die Arbeit von Eden Exodus mit deiner Spende.">
+<meta property="og:title" content="Spenden – Eden Exodus">
+<meta property="og:description" content="Unterstütze die Arbeit von Eden Exodus mit deiner Spende.">
 <meta name="theme-color" content="#2e2620">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,33 +19,57 @@
   <div class="container">
     <a class="brand" href="index.html" aria-label="Eden Exodus – Startseite"><img class="logo-img" src="assets/img/logo-white.svg" alt="" width="680" height="331"><span>EDEN EXODUS</span></a>
     <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="nav" aria-label="Hauptmenü"><a href="ueber-uns.html">Über uns</a><a href="vision.html">Vision</a><a href="events.html">Events</a><a href="material.html" aria-current="page">Material</a><a href="kontakt.html">Kontakt</a><a class="btn btn-gold" href="spenden.html">Spenden</a></nav>
+    <nav class="nav" aria-label="Hauptmenü"><a href="ueber-uns.html">Über uns</a><a href="vision.html">Vision</a><a href="events.html">Events</a><a href="material.html">Material</a><a href="kontakt.html">Kontakt</a><a class="btn btn-gold" href="spenden.html" aria-current="page">Spenden</a></nav>
   </div>
 </header>
 <main>
 <section class="page-hero">
   <div>
-    <h1>Material</h1>
+    <h1>Spenden</h1>
     <div class="hero-line"></div>
-    <p>Zum Wachsen im Glauben</p>
+    <p>Unterstütze, was Gott tut</p>
   </div>
 </section>
 <section class="section">
-  <div class="container">
-    <div class="center"><div class="eyebrow">Ressourcen</div><h2>Material</h2><p class="narrow" style="margin-bottom:36px">Predigten, Andachten und Downloads für dich, deine Kleingruppe oder deine Gemeinde.</p></div>
-    <div class="filter">
-      <button class="active" data-cat="alle">Alle</button>
-      <button data-cat="predigt">Predigten</button>
-      <button data-cat="andacht">Andachten</button>
-      <button data-cat="download">Downloads</button>
+  <div class="container two-col" style="align-items:start">
+    <div class="reveal">
+      <div class="eyebrow">Warum spenden</div>
+      <h2>Deine Spende bewegt</h2>
+      <p class="lead">Deine Spende hilft, Menschen zu erreichen und das Reich Gottes zu bauen.</p>
+      <p>Mit deiner Unterstützung finanzieren wir Events, Material, Einsätze und alles, was nötig ist, damit Menschen Jesus kennenlernen. Jeder Betrag macht einen Unterschied.</p>
+      <ul class="values" style="margin-top:30px">
+        <li><span class="num">25 €</span><div><p>ermöglichen Bibeln und Material für einen Einsatz.</p></div></li>
+        <li><span class="num">50 €</span><div><p>helfen bei Technik und Raummiete für eine Kingdom Night.</p></div></li>
+        <li><span class="num">100 €</span><div><p>unterstützen eine Mission vor Ort.</p></div></li>
+      </ul>
     </div>
-    <div class="material-grid">
-<article class="material reveal" data-cat="predigt"><span class="type">Predigt · Video</span><h3>Jesus im Zentrum</h3><p>Warum Jesus der Mittelpunkt von allem ist. Hier könnt ihr einen YouTube-Link einfügen.</p><a class="link-arrow" href="#">Ansehen</a></article>
-<article class="material reveal" data-cat="predigt"><span class="type">Predigt · Video</span><h3>Gerufen</h3><p>Gottes Ruf in deinem Leben erkennen und darauf antworten.</p><a class="link-arrow" href="#">Ansehen</a></article>
-<article class="material reveal" data-cat="andacht"><span class="type">Andacht · Text</span><h3>Morgengebet</h3><p>Eine kurze Andacht für den Start in den Tag.</p><a class="link-arrow" href="#">Lesen</a></article>
-<article class="material reveal" data-cat="andacht"><span class="type">Andacht · Text</span><h3>Stille vor Gott</h3><p>Wie du Zeit mit Gott verbringen kannst, auch wenn der Alltag voll ist.</p><a class="link-arrow" href="#">Lesen</a></article>
-<article class="material reveal" data-cat="download"><span class="type">Download · PDF</span><h3>Bibelleseplan</h3><p>30 Tage durch das Matthäus-Evangelium. Zum Ausdrucken.</p><a class="link-arrow" href="#">Herunterladen</a></article>
-<article class="material reveal" data-cat="download"><span class="type">Download · PDF</span><h3>Kleingruppen-Leitfaden</h3><p>Fragen und Ideen für eure Kleingruppe.</p><a class="link-arrow" href="#">Herunterladen</a></article>
+    <div id="donate" class="donate-box reveal">
+      <div class="eyebrow">Betrag wählen</div>
+      <div class="form">
+        <div class="toggle"><button class="active" data-monthly="0">Einmalig</button><button data-monthly="1">Monatlich</button></div>
+        <div class="amounts">
+          <button data-amount="10">10 €</button><button class="active" data-amount="25">25 €</button><button data-amount="50">50 €</button><button data-amount="100">100 €</button>
+        </div>
+        <div><label for="custom-amount">Eigener Betrag (€)</label><input id="custom-amount" type="number" min="1" step="any" inputmode="decimal" placeholder="z. B. 30"></div>
+        <p style="margin:0">Deine Spende: <strong data-amount-out></strong></p>
+        <div><button id="donate-go" class="btn btn-gold" type="button" style="width:100%">Jetzt spenden</button></div>
+        <p id="donate-hint" class="form-note" style="margin:0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="bank">
+  <div class="container narrow">
+    <div class="center"><div class="eyebrow">Überweisung</div><h2>Bankverbindung</h2><p style="margin-bottom:34px">Für eine Spendenquittung gib bitte deinen Namen und deine Adresse im Verwendungszweck an.</p></div>
+    <div class="bank reveal" style="background:var(--paper)">
+      <dl>
+        <dt>Empfänger</dt><dd data-site="bankOwner"></dd>
+        <dt>IBAN</dt><dd><span data-site="iban"></span><button class="copy" data-copy="iban">Kopieren</button></dd>
+        <dt>BIC</dt><dd data-site="bic"></dd>
+        <dt>Bank</dt><dd data-site="bankName"></dd>
+        <dt>Zweck</dt><dd>Spende Eden Exodus</dd>
+      </dl>
     </div>
   </div>
 </section>
